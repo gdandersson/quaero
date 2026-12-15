@@ -48,7 +48,7 @@ struct ActivationShortcut: Equatable {
 }
 
 final class ShortcutSettings: NSObject, NSWindowDelegate {
-    private let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 390, height: 196), styleMask: [.titled, .closable], backing: .buffered, defer: false)
+    private let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 390, height: 242), styleMask: [.titled, .closable], backing: .buffered, defer: false)
     private let recorder = NSButton()
     private let loginService = SMAppService.mainApp
     private let startAtLogin = NSButton(checkboxWithTitle: "Start at login", target: nil, action: nil)
@@ -67,20 +67,20 @@ final class ShortcutSettings: NSObject, NSWindowDelegate {
         window.title = "Settings"
         window.isReleasedWhenClosed = false
         window.delegate = self
-        let label = NSTextField(labelWithString: "Activate autocomplete")
-        label.frame = NSRect(x: 24, y: 139, width: 175, height: 22)
-        recorder.frame = NSRect(x: 210, y: 131, width: 156, height: 36)
+        let label = NSTextField(labelWithString: "Activate Quaero")
+        label.frame = NSRect(x: 24, y: 185, width: 175, height: 22)
+        recorder.frame = NSRect(x: 210, y: 177, width: 156, height: 36)
         recorder.bezelStyle = .rounded
         recorder.title = current.label
         recorder.target = self
         recorder.action = #selector(record)
-        hint.frame = NSRect(x: 24, y: 70, width: 342, height: 42)
+        hint.frame = NSRect(x: 24, y: 116, width: 342, height: 42)
         hint.font = .systemFont(ofSize: 12)
         hint.textColor = .secondaryLabelColor
-        startAtLogin.frame = NSRect(x: 24, y: 29, width: 140, height: 23)
+        startAtLogin.frame = NSRect(x: 24, y: 75, width: 140, height: 23)
         startAtLogin.target = self
         startAtLogin.action = #selector(changeStartAtLogin)
-        loginApproval.frame = NSRect(x: 168, y: 27, width: 198, height: 27)
+        loginApproval.frame = NSRect(x: 168, y: 73, width: 198, height: 27)
         loginApproval.bezelStyle = .rounded
         loginApproval.target = self
         loginApproval.action = #selector(openLoginItems)
@@ -90,6 +90,34 @@ final class ShortcutSettings: NSObject, NSWindowDelegate {
         window.contentView?.addSubview(label)
         window.contentView?.addSubview(recorder)
         window.contentView?.addSubview(hint)
+
+        let separator = NSBox(frame: NSRect(x: 24, y: 57, width: 342, height: 1))
+        separator.boxType = .separator
+        window.contentView?.addSubview(separator)
+
+        if let bundleVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+            var components = bundleVersion.split(separator: ".")
+            if components.count == 3, components.last == "0" {
+                components.removeLast()
+            }
+            let version = NSTextField(labelWithString: "v" + components.joined(separator: "."))
+            version.font = .systemFont(ofSize: 12)
+            version.textColor = .secondaryLabelColor
+            version.sizeToFit()
+            version.setFrameOrigin(NSPoint(x: 24, y: 24))
+            window.contentView?.addSubview(version)
+        }
+
+        let repository = NSButton(title: "View on GitHub", target: self, action: #selector(openProjectRepository))
+        repository.isBordered = false
+        repository.attributedTitle = NSAttributedString(string: repository.title, attributes: [
+            .font: NSFont.systemFont(ofSize: 12),
+            .foregroundColor: NSColor.linkColor,
+            .underlineStyle: NSUnderlineStyle.single.rawValue
+        ])
+        repository.sizeToFit()
+        repository.setFrameOrigin(NSPoint(x: 366 - repository.frame.width, y: 22))
+        window.contentView?.addSubview(repository)
     }
 
     func show() {
@@ -124,6 +152,10 @@ final class ShortcutSettings: NSObject, NSWindowDelegate {
             alert.messageText = enabled ? "Could not enable Start at login" : "Could not disable Start at login"
             alert.beginSheetModal(for: window)
         }
+    }
+
+    @objc private func openProjectRepository() {
+        NSWorkspace.shared.open(URL(string: "https://github.com/gdandersson/quaero")!)
     }
 
     @objc private func openLoginItems() {

@@ -8,7 +8,7 @@ Requires macOS 14 or newer and the Xcode command-line tools (Swift 5.9+).
 
 ```sh
 ./scripts/build-app.sh
-open dist/Autocomplete.app
+open dist/Quaero.app
 ```
 
 Keep the app in a stable location (you can move it to Applications before first launch). Allow **Accessibility** and **Screen & System Audio Recording** in System Settings → Privacy & Security, then relaunch. The menu-bar item has **Permission Status…**, which reports access for the running build, shows its exact path, and links to Settings. Screen Recording is requested only when OCR is needed. Rebuilding an ad-hoc signed app can require granting permissions again.
@@ -45,13 +45,13 @@ The picker does not activate a different app. If you switch apps before choosing
 swift test
 ```
 
-`CompletionCore` contains prefix matching and lazy staged search logic. `Autocomplete` contains the native menu-bar app, global shortcut, capture/OCR, accessibility target tracking, picker, and Unicode insertion.
+`CompletionCore` contains prefix matching and lazy staged search logic. The `Autocomplete` source target contains the native Quaero app, global shortcut, capture/OCR, accessibility target tracking, picker, and Unicode insertion.
 
 Screen capture follows Apple's [ScreenCaptureKit APIs](https://developer.apple.com/documentation/screencapturekit/sccontentfilter).
 
 ## Permissions after rebuilding
 
-Ad-hoc signing ties the app identity to a binary hash. An enabled Settings switch can refer to an older build. Quit Autocomplete, remove the stale entry in the affected Privacy & Security panel, add the exact app shown in Permission Status, and relaunch. Keep only one installed copy to avoid confusion.
+Ad-hoc signing ties the app identity to a binary hash. An enabled Settings switch can refer to an older build. Quit Quaero, remove the stale entry in the affected Privacy & Security panel, add the exact app shown in Permission Status, and relaunch. Keep only one installed copy to avoid confusion.
 
 To preserve a certificate-based identity across builds, supply a valid code-signing certificate already installed in your keychain:
 
@@ -70,3 +70,16 @@ OCR matches retain word-level screen bounds. Accessibility matches use text-rang
 ## Keyboard shortcut
 
 Open **Settings…** from the menu-bar icon. Click the shortcut and press a new combination containing Command, Control, or Option. It takes effect immediately and is remembered between launches. The default is **⌘Esc**. Press Escape alone to cancel recording. If the combination is unavailable, the previous shortcut is retained.
+
+## Build a GitHub release
+
+Install a Developer ID Application certificate with its private key in your Keychain. Store Apple notarization credentials in a Keychain profile with `xcrun notarytool store-credentials quaero-notary` and follow the interactive prompts.
+
+Run this from the checkout you intend to tag and release:
+
+```sh
+AUTOCOMPLETE_SIGNING_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
+  ./scripts/release-app.sh
+```
+
+The script uses the `quaero-notary` profile by default. It packages Apple silicon and Intel in one ZIP and verifies the notarization ticket and Gatekeeper assessment after extracting it. Attach the resulting `dist/Quaero-<version>-macOS-universal.zip` to the matching tag on GitHub. See [Apple's notarization guide](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow/).

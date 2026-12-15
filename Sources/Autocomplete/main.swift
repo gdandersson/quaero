@@ -18,16 +18,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        status.button?.title = "↹"
-        status.button?.toolTip = "Autocomplete · \(shortcut.label)"
+        status.button?.image = MenuBarIcon.ready
+        status.button?.toolTip = "Quaero · \(shortcut.label)"
         let menu = NSMenu()
-        let title = NSMenuItem(title: "Autocomplete · \(shortcut.label)", action: nil, keyEquivalent: "")
+        let title = NSMenuItem(title: "Quaero · \(shortcut.label)", action: nil, keyEquivalent: "")
         shortcutTitle = title
         menu.addItem(title)
         menu.addItem(.separator())
         menu.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: ",").target = self
         menu.addItem(withTitle: "Permission Status…", action: #selector(setup), keyEquivalent: "").target = self
-        menu.addItem(withTitle: "Quit Autocomplete", action: #selector(quit), keyEquivalent: "q").target = self
+        menu.addItem(withTitle: "Quit Quaero", action: #selector(quit), keyEquivalent: "q").target = self
         status.menu = menu
         var event = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
         let installed = InstallEventHandler(GetApplicationEventTarget(), { _, _, context in
@@ -60,8 +60,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 guard let self, self.registerShortcut(candidate) else { return false }
                 self.shortcut = candidate
                 candidate.save()
-                self.shortcutTitle?.title = "Autocomplete · \(candidate.label)"
-                self.status.button?.toolTip = "Autocomplete · \(candidate.label)"
+                self.shortcutTitle?.title = "Quaero · \(candidate.label)"
+                self.status.button?.toolTip = "Quaero · \(candidate.label)"
                 return true
             }, recordingChanged: { [weak self] recording in
                 guard let self else { return }
@@ -81,8 +81,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let accessibility = AXIsProcessTrusted()
         let screen = CGPreflightScreenCaptureAccess()
         let alert = NSAlert()
-        alert.messageText = "Autocomplete Permission Status"
-        alert.informativeText = "Accessibility: \(accessibility ? "allowed" : "not granted to this running build")\nScreen Recording preflight: \(screen ? "allowed" : "not confirmed; actual capture is checked when OCR runs")\n\nRunning app: \(Bundle.main.bundleURL.path)\n\nThese are the only permissions used. No microphone or system audio is captured.\n\nIf Settings shows an enabled switch but this build is not trusted, quit Autocomplete, remove its old entry with the minus button, then add this exact app with the plus button and relaunch. Local ad-hoc builds can lose permission after rebuilding."
+        if let iconURL = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
+           let icon = NSImage(contentsOf: iconURL) {
+            alert.icon = icon
+        }
+        alert.messageText = "Quaero Permission Status"
+        alert.informativeText = "Accessibility: \(accessibility ? "allowed" : "not granted to this running build")\nScreen Recording preflight: \(screen ? "allowed" : "not confirmed; actual capture is checked when OCR runs")\n\nRunning app: \(Bundle.main.bundleURL.path)\n\nThese are the only permissions used. No microphone or system audio is captured.\n\nIf Settings shows an enabled switch but this build is not trusted, quit Quaero, remove its old entry with the minus button, then add this exact app with the plus button and relaunch. Local ad-hoc builds can lose permission after rebuilding."
         alert.addButton(withTitle: "OK")
         alert.addButton(withTitle: "Accessibility Settings")
         alert.addButton(withTitle: "Screen Recording Settings")
@@ -114,7 +118,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         highlight.clear()
         busy = true
-        status.button?.title = "…"
+        status.button?.image = MenuBarIcon.searching
         Task { @MainActor [self] in
             do {
                 let result = try await ScreenReader.candidates(for: target)
@@ -128,7 +132,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     await highlight.show(candidates[0], in: result, fading: true).value
                     await insert(candidates[0], into: target)
                 } else {
-                    status.button?.title = "↹"
+                    status.button?.image = MenuBarIcon.ready
                     picker.show(candidates, highlight: { [weak self] word in
                         guard let self else { return }
                         if let word { self.highlight.show(word, in: result, fading: false) }
@@ -157,7 +161,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func finish() {
         busy = false
-        status.button?.title = "↹"
+        status.button?.image = MenuBarIcon.ready
     }
 
     private func message(_ title: String, _ detail: String) {

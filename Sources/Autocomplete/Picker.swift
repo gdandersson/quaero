@@ -32,7 +32,7 @@ final class Picker: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSSear
 
     override init() {
         super.init()
-        panel.title = "Autocomplete · ↑ ↓ select · Return insert · Esc cancel"
+        panel.title = "Quaero · ↑ ↓ select · Return insert · Esc cancel"
         panel.delegate = self
         panel.isReleasedWhenClosed = false
         panel.level = .floating

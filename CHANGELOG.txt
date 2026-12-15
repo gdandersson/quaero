@@ -65,3 +65,32 @@
 2026-12-15 — Start at login
 - Added an opt-in Start at login checkbox in Settings, unchecked for an unregistered app.
 - Register or remove Autocomplete through macOS Login Items when the checkbox changes, and surface pending approval and registration errors.
+
+2026-12-15 — Development signing
+- Built and verified Autocomplete.app with the Apple Development signing identity after restoring the Apple WWDR G3 intermediate certificate.
+
+2026-12-15 — macOS app icon
+- Added a blue app icon with a text caret and scan corners.
+- Package standard and Retina icon sizes in Autocomplete.app before signing.
+
+2026-12-15 — Menu bar icon
+- Use a monochrome version of the app icon’s caret and scan corners in the menu bar so macOS can tint it for light and dark appearances.
+- Show a three-dot variant while autocomplete is searching.
+
+2026-12-15 — Settings and Permission Status
+- Use the bundled app icon in the Permission Status dialog.
+- Show the current bundle version in Settings, displaying the initial release as v0.1, with a link to the Quaero repository on GitHub.
+
+2026-12-15 — Quaero name
+- Use Quaero in the app bundle, executable, menu, picker, and permission and accessibility labels.
+- Build dist/Quaero.app with the existing bundle identifier and signing configuration.
+
+2026-12-15 — Direct distribution preparation
+- Added Developer ID signing with hardened runtime and a secure timestamp.
+- Added a release script that builds for Apple silicon and Intel, submits to Apple's notary service, staples the accepted ticket, and verifies the extracted release ZIP before it is ready to upload.
+
+2026-12-15 — Developer ID certificate request
+- Generated and verified a Developer ID signing request for upload to Apple. The request is in the ignored dist folder; the private key stays in the login keychain.
+
+2026-12-15 — Developer ID certificate installed
+- Verified that the installed Developer ID Application certificate matches the release CSR and added Apple's official G2 intermediate to complete the signing chain.
