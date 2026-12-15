@@ -55,3 +55,13 @@
 - Use Accessibility text-range bounds when available, with a shared lazy window-OCR fallback when an app does not expose geometry. Skip highlights when no reliable bounds can be found.
 - Cancel stale highlight requests during rapid navigation; overlays do not take keyboard focus or mouse input.
 - Add coordinate-mapping and Unicode source-range regression tests. Live overlay behavior across apps/displays still needs verification.
+
+2026-12-01 — Shortcut settings
+- Added a small Settings window with one keybinding recorder, accessible from the menu bar.
+- Keep Cmd+Esc as the default; persist custom shortcuts between launches and update the menu label and tooltip.
+- Suspend activation while recording. Escape, closing the window, or switching away cancels recording and restores the shortcut.
+- Register before saving; conflicting/unavailable combinations retain the prior shortcut.
+
+2026-12-15 — Start at login
+- Added an opt-in Start at login checkbox in Settings, unchecked for an unregistered app.
+- Register or remove Autocomplete through macOS Login Items when the checkbox changes, and surface pending approval and registration errors.

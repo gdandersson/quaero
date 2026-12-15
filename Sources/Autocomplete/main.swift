@@ -10,16 +10,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let picker = Picker()
     private let highlight = SourceHighlight()
     private var busy = false
+    private var shortcut = ActivationShortcut.load()
+    private var settings: ShortcutSettings?
+    private var shortcutTitle: NSMenuItem?
+    private var recordingShortcut = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         status.button?.title = "↹"
-        status.button?.toolTip = "Autocomplete · ⌘ Esc"
+        status.button?.toolTip = "Autocomplete · \(shortcut.label)"
         let menu = NSMenu()
-        let title = NSMenuItem(title: "Autocomplete · ⌘ Esc", action: nil, keyEquivalent: "")
+        let title = NSMenuItem(title: "Autocomplete · \(shortcut.label)", action: nil, keyEquivalent: "")
+        shortcutTitle = title
         menu.addItem(title)
         menu.addItem(.separator())
+        menu.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: ",").target = self
         menu.addItem(withTitle: "Permission Status…", action: #selector(setup), keyEquivalent: "").target = self
         menu.addItem(withTitle: "Quit Autocomplete", action: #selector(quit), keyEquivalent: "q").target = self
         status.menu = menu
@@ -30,13 +36,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DispatchQueue.main.async { delegate.activate() }
             return noErr
         }, 1, &event, Unmanaged.passUnretained(self).toOpaque(), &handler)
-        let registered = RegisterEventHotKey(UInt32(kVK_Escape), UInt32(cmdKey), EventHotKeyID(signature: 0x4155544F, id: 1), GetApplicationEventTarget(), 0, &hotKey)
-        if installed != noErr || registered != noErr {
-            message("Could not register ⌘ Esc", "Another app may already use this shortcut. Quit that app or change its shortcut, then relaunch Autocomplete.")
+        if installed != noErr || !registerShortcut(shortcut) {
+            message("Could not register \(shortcut.label)", "Another app may already use this shortcut. Choose another keybinding in Settings.")
         }
         // ScreenCaptureKit requests capture permission only if the OCR fallback is needed.
         // Do not treat a legacy screen-capture preflight result as a startup failure.
         if !AXIsProcessTrusted() { requestAccessibility() }
+    }
+
+    private func registerShortcut(_ candidate: ActivationShortcut) -> Bool {
+        var replacement: EventHotKeyRef?
+        guard RegisterEventHotKey(candidate.keyCode, candidate.modifiers, EventHotKeyID(signature: 0x4155544F, id: 1), GetApplicationEventTarget(), 0, &replacement) == noErr else { return false }
+        if let hotKey { UnregisterEventHotKey(hotKey) }
+        hotKey = replacement
+        return true
+    }
+
+    @objc private func showSettings() {
+        picker.close(nil)
+        highlight.clear()
+        if settings == nil {
+            settings = ShortcutSettings(current: shortcut, apply: { [weak self] candidate in
+                guard let self, self.registerShortcut(candidate) else { return false }
+                self.shortcut = candidate
+                candidate.save()
+                self.shortcutTitle?.title = "Autocomplete · \(candidate.label)"
+                self.status.button?.toolTip = "Autocomplete · \(candidate.label)"
+                return true
+            }, recordingChanged: { [weak self] recording in
+                guard let self else { return }
+                self.recordingShortcut = recording
+                if recording {
+                    if let hotKey = self.hotKey { UnregisterEventHotKey(hotKey) }
+                    self.hotKey = nil
+                } else if self.hotKey == nil, !self.registerShortcut(self.shortcut) {
+                    self.message("Could not restore \(self.shortcut.label)", "Choose another keybinding in Settings.")
+                }
+            })
+        }
+        settings?.show()
     }
 
     @objc private func setup() {
@@ -67,10 +105,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func activate() {
+        guard !recordingShortcut else { return }
         if busy { picker.close(nil); return }
         guard AXIsProcessTrusted() else { requestAccessibility(); return }
         guard let target = TextTarget.capture() else {
-            message("Choose a text field", "Place the cursor in a normal text field in another app, then press ⌘ Esc. Password fields are excluded.")
+            message("Choose a text field", "Place the cursor in a normal text field in another app, then press \(shortcut.label). Password fields are excluded.")
             return
         }
         highlight.clear()

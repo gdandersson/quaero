@@ -66,3 +66,7 @@ Switching signing identity can itself require a one-time permission re-grant. Th
 A unique match highlights its source and fades over 0.5 seconds while the completion is inserted. In the picker, the selected word's source stays highlighted as you navigate with arrows or the mouse; accepting or canceling clears it. The overlay does not intercept typing or clicks.
 
 OCR matches retain word-level screen bounds. Accessibility matches use text-range bounds; if an app cannot supply them, one cached window OCR pass locates the source. This fallback may add latency and requires Screen Recording. If neither method yields a location (for example, off-screen editor text), the completion remains available without a highlight. Locations reflect the captured layout, so moving or scrolling the source while the picker is open can make the highlight stale.
+
+## Keyboard shortcut
+
+Open **Settings…** from the menu-bar icon. Click the shortcut and press a new combination containing Command, Control, or Option. It takes effect immediately and is remembered between launches. The default is **⌘Esc**. Press Escape alone to cancel recording. If the combination is unavailable, the previous shortcut is retained.
