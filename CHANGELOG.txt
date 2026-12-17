@@ -94,3 +94,7 @@
 
 2026-12-15 — Developer ID certificate installed
 - Verified that the installed Developer ID Application certificate matches the release CSR and added Apple's official G2 intermediate to complete the signing chain.
+
+2026-12-16 — Quaero v0.1.0 released
+- Published the Developer ID–signed, Apple-notarized universal build on GitHub Releases.
+- Verified the stapled ticket, Gatekeeper assessment, and uploaded ZIP checksum.

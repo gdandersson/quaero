@@ -2,6 +2,11 @@
 
 A small native menu-bar utility. Press **⌘ Esc** while typing to complete a word using text visible anywhere on your connected displays. Runs locally using ScreenCaptureKit and Apple Vision; no server, API key, screenshot files, or clipboard changes.
 
+## Download
+
+Head to [releases](https://github.com/gdandersson/quaero/releases) and find the latest version. Move to Applications and run.
+
+
 ## Build and run
 
 Requires macOS 14 or newer and the Xcode command-line tools (Swift 5.9+).
