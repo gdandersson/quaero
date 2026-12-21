@@ -98,3 +98,13 @@
 2026-12-16 — Quaero v0.1.0 released
 - Published the Developer ID–signed, Apple-notarized universal build on GitHub Releases.
 - Verified the stapled ticket, Gatekeeper assessment, and uploaded ZIP checksum.
+
+2026-12-21 — Word boundaries
+- Preserve underscores and hyphens in matched words and inserted text.
+- Split words at equals signs, tabs, parentheses, and square brackets, including when finding the prefix and current word at the caret.
+
+2026-12-21 — Suggestion list spacing
+- Reduce suggestion rows to 24 points, remove extra spacing between rows, and center the text vertically.
+
+2026-12-21 — Quaero v0.1.1
+- Package the word-boundary and suggestion-spacing fixes as Quaero v0.1.1.

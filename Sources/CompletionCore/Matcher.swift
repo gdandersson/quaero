@@ -2,7 +2,12 @@ import Foundation
 
 public enum Matcher {
     private static func isTokenBoundary(_ character: Character) -> Bool {
-        character.isWhitespace || character == "/" || character == "\\"
+        switch character {
+        case "/", "\\", "=", "(", ")", "[", "]":
+            return true
+        default:
+            return character.isWhitespace
+        }
     }
 
     public static func tokenRanges(in text: String) -> [Range<String.Index>] {
@@ -10,7 +15,9 @@ public enum Matcher {
     }
 
     public static func ignoringPunctuation(_ text: String) -> String {
-        String(text.unicodeScalars.filter { !CharacterSet.punctuationCharacters.contains($0) })
+        String(text.unicodeScalars.filter { scalar in
+            scalar == "_" || scalar == "-" || !CharacterSet.punctuationCharacters.contains(scalar)
+        })
     }
 
     public static func prefix(before text: String) -> String {
@@ -36,7 +43,7 @@ public enum Matcher {
         var seen = Set<String>()
         var result: [String] = []
         for line in lines {
-            // Split path components before removing punctuation, so filenames remain searchable.
+            // Split at word boundaries before removing punctuation from each token.
             for raw in line.split(whereSeparator: isTokenBoundary) {
                 let word = ignoringPunctuation(String(raw))
                 guard word.count > prefix.count,

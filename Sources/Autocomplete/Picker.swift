@@ -52,7 +52,8 @@ final class Picker: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSSear
         table.columnAutoresizingStyle = .noColumnAutoresizing
         table.addTableColumn(NSTableColumn(identifier: NSUserInterfaceItemIdentifier("completion")))
         table.headerView = nil
-        table.rowHeight = 30
+        table.rowHeight = 24
+        table.intercellSpacing.height = 0
         table.dataSource = self
         table.delegate = self
         table.target = self
@@ -143,7 +144,15 @@ final class Picker: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSSear
         let label = NSTextField(labelWithString: Self.preview(filtered[row]))
         label.font = font
         label.lineBreakMode = .byClipping
-        label.toolTip = filtered[row]
-        return label
+        let cell = NSView()
+        cell.toolTip = filtered[row]
+        label.translatesAutoresizingMaskIntoConstraints = false
+        cell.addSubview(label)
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: cell.leadingAnchor),
+            label.trailingAnchor.constraint(equalTo: cell.trailingAnchor),
+            label.centerYAnchor.constraint(equalTo: cell.centerYAnchor)
+        ])
+        return cell
     }
 }
